@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy Birthday, Siya! | AasaMedChem</title>
+  <meta name="description" content="A birthday surprise for Siya from her friends at AasaMedChem." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Confetti Canvas -->
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Pastel Background Doodles (clouds, stars, sparkles - zero hearts) -->
+  <div class="bg-doodles" aria-hidden="true">
+    <svg class="bg-cloud cloud-1" viewBox="0 0 120 64" fill="none">
+      <path d="M24 54h72a16 16 0 0 0 3-31.7A22 22 0 0 0 56 14a20 20 0 0 0-37 9.5A15 15 0 0 0 24 54Z" fill="#FFFFFF" stroke="#DCEEF8" stroke-width="3" />
+    </svg>
+    <svg class="bg-cloud cloud-2" viewBox="0 0 120 64" fill="none">
+      <path d="M24 54h72a16 16 0 0 0 3-31.7A22 22 0 0 0 56 14a20 20 0 0 0-37 9.5A15 15 0 0 0 24 54Z" fill="#FFFFFF" stroke="#F6E5F5" stroke-width="3" />
+    </svg>
+    <svg class="bg-star star-1" viewBox="0 0 40 40" fill="none">
+      <path d="M20 3l4.6 10.6 11.4 1.2-8.6 7.6 2.4 11.2L20 27.8l-9.8 5.8 2.4-11.2L4 14.8l11.4-1.2L20 3Z" fill="#FFF1A8" stroke="#E8C65B" stroke-width="2.2" stroke-linejoin="round" />
+    </svg>
+    <svg class="bg-star star-2" viewBox="0 0 40 40" fill="none">
+      <path d="M20 3l4.6 10.6 11.4 1.2-8.6 7.6 2.4 11.2L20 27.8l-9.8 5.8 2.4-11.2L4 14.8l11.4-1.2L20 3Z" fill="#BEE7F8" stroke="#85C4E4" stroke-width="2.2" stroke-linejoin="round" />
+    </svg>
+    <svg class="bg-star star-3" viewBox="0 0 40 40" fill="none">
+      <path d="M20 4l3 10.5L33.5 17.5 23 20.5 20 31l-3-10.5L6.5 17.5 17 14.5 20 4Z" fill="#C6F3DF" stroke="#7ACDA8" stroke-width="2.2" stroke-linejoin="round" />
+    </svg>
+    <svg class="bg-star star-4" viewBox="0 0 40 40" fill="none">
+      <path d="M20 4l3 10.5L33.5 17.5 23 20.5 20 31l-3-10.5L6.5 17.5 17 14.5 20 4Z" fill="#FFD6BA" stroke="#E9A276" stroke-width="2.2" stroke-linejoin="round" />
+    </svg>
+  </div>
+
+  <!-- Top Controls (Audio Mute Toggle) -->
+  <header class="top-bar">
+    <div class="brand-pill" aria-label="From your friends at AasaMedChem">
+      <span class="brand-dot" aria-hidden="true"></span>
+      <span>AasaMedChem Gang</span>
+    </div>
+    <button
+      id="music-toggle"
+      class="music-btn"
+      type="button"
+      aria-label="Toggle birthday music"
+      aria-pressed="false"
+      title="Mute or unmute music"
+    >
+      <span id="music-icon" class="music-icon" aria-hidden="true"></span>
+      <span id="music-label" class="music-label">Sound On</span>
+    </button>
+  </header>
+
+  <main class="page-shell">
+    <!-- STAGE 1: GIFT BOX SURPRISE INTRO -->
+    <section id="stage-intro" class="stage-section intro-section" aria-label="Birthday surprise intro">
+      <div class="mascot-dialogue mascot-intro">
+        <div class="mascot-avatar mascot-dancing" data-mascot="dance" data-gif="dancingCupcake" aria-hidden="true"></div>
+        <div class="speech-bubble">
+          <p id="intro-mascot-line"></p>
+        </div>
+      </div>
+
+      <h1 id="intro-teaser" class="intro-title"></h1>
+
+      <div class="gift-stage">
+        <button
+          id="gift-box-btn"
+          class="gift-box-btn"
+          type="button"
+          aria-label="Open birthday gift box"
+        >
+          <svg class="gift-svg" viewBox="0 0 220 220" fill="none" aria-hidden="true">
+            <!-- Soft shadow -->
+            <ellipse cx="110" cy="198" rx="68" ry="12" fill="#E9DCF5" opacity="0.7" />
+            <!-- Box Body -->
+            <g class="gift-body">
+              <rect x="44" y="92" width="132" height="100" rx="18" fill="#FFD6BA" stroke="#6E5568" stroke-width="4" />
+              <!-- Polka dots -->
+              <circle cx="64" cy="118" r="5" fill="#FFFDF7" opacity="0.8" />
+              <circle cx="156" cy="126" r="5" fill="#FFFDF7" opacity="0.8" />
+              <circle cx="72" cy="166" r="5" fill="#FFFDF7" opacity="0.8" />
+              <circle cx="148" cy="172" r="5" fill="#FFFDF7" opacity="0.8" />
+              <!-- Vertical Ribbon -->
+              <rect x="96" y="92" width="28" height="100" fill="#BEE7F8" stroke="#6E5568" stroke-width="4" />
+            </g>
+            <!-- Box Lid -->
+            <g class="gift-lid">
+              <rect x="34" y="64" width="152" height="34" rx="14" fill="#E2D4FF" stroke="#6E5568" stroke-width="4" />
+              <rect x="96" y="64" width="28" height="34" fill="#BEE7F8" stroke="#6E5568" stroke-width="4" />
+              <!-- Bow -->
+              <path d="M110 64C92 38 62 34 62 50c0 14 26 14 48 14Z" fill="#FFF1A8" stroke="#6E5568" stroke-width="4" stroke-linejoin="round" />
+              <path d="M110 64c18-26 48-30 48-14 0 14-26 14-48 14Z" fill="#FFF1A8" stroke="#6E5568" stroke-width="4" stroke-linejoin="round" />
+              <circle cx="110" cy="64" r="10" fill="#C6F3DF" stroke="#6E5568" stroke-width="4" />
+            </g>
+            <!-- Sparkles around gift -->
+            <path d="M26 54l4 8 8 4-8 4-4 8-4-8-8-4 8-4 4-8Z" fill="#FFF1A8" stroke="#6E5568" stroke-width="2" stroke-linejoin="round" />
+            <path d="M192 44l3 7 7 3-7 3-3 7-3-7-7-3 7-3 3-7Z" fill="#C6F3DF" stroke="#6E5568" stroke-width="2" stroke-linejoin="round" />
+          </svg>
+        </button>
+        <p id="intro-tap-hint" class="tap-hint-pill"></p>
+      </div>
+    </section>
+
+    <!-- PARTY CONTENT (Revealed after opening gift box) -->
+    <div id="party-content" class="party-content is-hidden" aria-hidden="true">
+      <!-- STAGE 2: BOUNCING BIRTHDAY BANNER & POPPABLE BALLOONS -->
+      <section id="stage-banner" class="stage-section card-section card-sky" aria-label="Happy Birthday Banner and Balloons">
+        <div class="banner-wrap">
+          <div class="floating-balloons-slot" data-gif="floatingBalloons" aria-hidden="true"></div>
+          <div class="bunting-row" aria-hidden="true">
+            <span class="flag flag-peach"></span>
+            <span class="flag flag-lemon"></span>
+            <span class="flag flag-mint"></span>
+            <span class="flag flag-lavender"></span>
+            <span class="flag flag-sky"></span>
+            <span class="flag flag-peach"></span>
+            <span class="flag flag-lemon"></span>
+            <span class="flag flag-mint"></span>
+          </div>
+          <div class="headline-with-cat">
+            <h2 id="bouncing-headline" class="bouncing-headline"></h2>
+            <div class="cat-frame cat-round-frame cat-tone-peach" data-cat="0" data-solo-cat="banner" aria-hidden="true"></div>
+          </div>
+          <p id="banner-subtitle" class="section-subtitle"></p>
+        </div>
+
+        <div class="mascot-dialogue mascot-inline">
+          <div class="mascot-avatar" data-mascot="happy" aria-hidden="true"></div>
+          <div class="speech-bubble">
+            <p id="banner-mascot-line"></p>
+          </div>
+        </div>
+
+        <div id="balloons-grid" class="balloons-grid" role="list"></div>
+        <p id="balloon-progress" class="mini-status" aria-live="polite"></p>
+      </section>
+
+      <!-- STAGE 3: INTERACTIVE BIRTHDAY CAKE -->
+      <section id="stage-cake" class="stage-section card-section card-peach" aria-label="Birthday Cake and Candles">
+        <div class="section-header">
+          <span class="sticker-tag tag-lemon">Cake Time</span>
+          <h2 id="cake-heading" class="section-title"></h2>
+          <p id="cake-instruction" class="section-subtitle"></p>
+        </div>
+
+        <div class="mascot-dialogue mascot-inline">
+          <div class="mascot-avatar" data-mascot="cheer" aria-hidden="true"></div>
+          <div class="speech-bubble">
+            <p id="cake-mascot-line"></p>
+          </div>
+        </div>
+
+        <div class="cake-arena">
+          <div class="cake-cat-companion">
+            <div class="cat-frame cat-round-frame cat-tone-lavender" data-cat="1" data-solo-cat="cake" aria-hidden="true"></div>
+          </div>
+          <!-- Candles row sits right on top of the cake -->
+          <div id="candles-row" class="candles-row" role="group" aria-label="Birthday cake candles"></div>
+
+          <!-- Cute Pastel Two-Tier Birthday Cake -->
+          <div class="cake-illustration" aria-hidden="true">
+            <div class="cake-tier cake-top-tier">
+              <div class="frosting-drip">
+                <span></span><span></span><span></span><span></span><span></span>
+              </div>
+              <div class="cake-sprinkles">
+                <i class="sp sp-1"></i><i class="sp sp-2"></i><i class="sp sp-3"></i>
+                <i class="sp sp-4"></i><i class="sp sp-5"></i><i class="sp sp-6"></i>
+              </div>
+            </div>
+            <div class="cake-tier cake-bottom-tier">
+              <div class="frosting-drip frosting-drip-wide">
+                <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+              </div>
+              <div class="cake-banner-label">SIYA!</div>
+            </div>
+            <div class="cake-plate"></div>
+          </div>
+
+          <div id="wish-celebration" class="wish-celebration is-hidden" aria-live="polite">
+            <h3 id="cake-wish-prompt" class="wish-prompt-title"></h3>
+            <p id="cake-wish-subtext" class="wish-prompt-sub"></p>
+            <button id="relight-btn" class="pill-btn pill-btn-secondary" type="button"></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- STAGE 4: PHOTO WALL (POLAROIDS WITH TAPE) -->
+      <section id="stage-photos" class="stage-section card-section card-mint" aria-label="Photo Wall">
+        <div class="section-header">
+          <span class="sticker-tag tag-peach">Snap Wall</span>
+          <h2 id="photos-heading" class="section-title"></h2>
+          <p id="photos-subtitle" class="section-subtitle"></p>
+        </div>
+
+        <div class="mascot-dialogue mascot-inline">
+          <div class="mascot-avatar" data-mascot="happy" aria-hidden="true"></div>
+          <div class="speech-bubble">
+            <p id="photos-mascot-line"></p>
+          </div>
+        </div>
+
+        <div id="photo-grid" class="photo-grid"></div>
+      </section>
+
+      <!-- STAGE 5: WISH JAR -->
+      <section id="stage-wishes" class="stage-section card-section card-lavender" aria-label="Team Wish Jar">
+        <div class="section-header">
+          <span class="sticker-tag tag-sky">From the Crew</span>
+          <h2 id="wishes-heading" class="section-title"></h2>
+          <p id="wishes-subtitle" class="section-subtitle"></p>
+        </div>
+
+        <div class="mascot-dialogue mascot-inline">
+          <div class="mascot-avatar" data-mascot="wave" aria-hidden="true"></div>
+          <div class="speech-bubble">
+            <p id="wishes-mascot-line"></p>
+          </div>
+        </div>
+
+        <div class="wish-jar-showcase">
+          <!-- Decorative Pastel Wish Jar + Dancing Kitten -->
+          <div class="jar-and-cat-row">
+            <div class="jar-graphic-wrap" aria-hidden="true">
+              <svg class="jar-svg" viewBox="0 0 180 140" fill="none">
+                <rect x="48" y="10" width="84" height="18" rx="8" fill="#FFD6BA" stroke="#6E5568" stroke-width="3.5" />
+                <rect x="56" y="28" width="68" height="10" rx="4" fill="#FFFDF7" stroke="#6E5568" stroke-width="3.5" />
+                <path d="M38 46c0-6 5-10 12-10h80c7 0 12 4 12 10l8 64c2 14-8 24-22 24H52c-14 0-24-10-22-24l8-64Z" fill="#EFF9FF" fill-opacity="0.88" stroke="#6E5568" stroke-width="3.5" />
+                <!-- Folded mini paper peeking inside jar -->
+                <rect x="52" y="74" width="30" height="22" rx="4" transform="rotate(-10 52 74)" fill="#FFF1A8" stroke="#6E5568" stroke-width="2.5" />
+                <rect x="82" y="66" width="30" height="22" rx="4" transform="rotate(8 82 66)" fill="#FFD6BA" stroke="#6E5568" stroke-width="2.5" />
+                <rect x="64" y="96" width="32" height="22" rx="4" transform="rotate(-4 64 96)" fill="#C6F3DF" stroke="#6E5568" stroke-width="2.5" />
+                <rect x="98" y="92" width="30" height="22" rx="4" transform="rotate(11 98 92)" fill="#E2D4FF" stroke="#6E5568" stroke-width="2.5" />
+                <!-- Tag on jar -->
+                <rect x="64" y="50" width="52" height="24" rx="8" fill="#FFFDF7" stroke="#6E5568" stroke-width="2.5" />
+                <text x="90" y="66" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="11" font-weight="600" fill="#6E5568">WISHES</text>
+              </svg>
+            </div>
+            <div class="cat-frame cat-tone-mint" data-cat="2" data-gif="catWishes" aria-hidden="true"></div>
+          </div>
+
+          <div id="wish-notes-grid" class="wish-notes-grid"></div>
+          <p id="wish-progress" class="mini-status" aria-live="polite"></p>
+        </div>
+      </section>
+
+      <!-- STAGE 6: FUNNY OFFICE AWARDS -->
+      <section id="stage-awards" class="stage-section card-section card-lemon" aria-label="Funny Office Awards">
+        <div class="section-header">
+          <span class="sticker-tag tag-mint">Official Honors</span>
+          <h2 id="awards-heading" class="section-title"></h2>
+          <p id="awards-subtitle" class="section-subtitle"></p>
+        </div>
+
+        <div class="mascot-dialogue mascot-inline">
+          <div class="mascot-avatar" data-mascot="cheer" aria-hidden="true"></div>
+          <div class="speech-bubble">
+            <p id="awards-mascot-line"></p>
+          </div>
+        </div>
+
+        <div id="awards-grid" class="awards-grid"></div>
+      </section>
+
+      <!-- STAGE 7: FINALE -->
+      <section id="stage-finale" class="stage-section card-section card-finale" aria-label="Birthday Finale">
+        <div class="finale-mascot-wrap">
+          <div class="finale-celebration-row">
+            <div class="mascot-avatar mascot-big mascot-dancing" data-mascot="party" data-gif="dancingCupcake" aria-hidden="true"></div>
+            <div class="party-popper-slot" data-gif="partyPopper" aria-hidden="true"></div>
+          </div>
+          <div class="speech-bubble speech-bubble-center">
+            <p id="finale-mascot-line"></p>
+          </div>
+        </div>
+
+        <div id="finale-card" class="finale-card">
+          <div class="finale-card-badges">
+            <div class="clapping-star-slot" data-gif="clappingStar" aria-hidden="true"></div>
+          </div>
+          <figure id="trio-polaroid" class="trio-polaroid">
+            <span class="washi-tape tone-mint" aria-hidden="true"></span>
+            <div class="trio-polaroid-media" data-trio-cat="finale"></div>
+            <figcaption id="trio-polaroid-caption" class="trio-polaroid-caption"></figcaption>
+          </figure>
+          <div id="finale-message" class="finale-message"></div>
+          <div class="finale-actions">
+            <button id="more-confetti-btn" class="pill-btn pill-btn-primary" type="button"></button>
+            <button id="replay-btn" class="pill-btn pill-btn-secondary" type="button"></button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- MODAL: PHOTO LIGHTBOX -->
+  <div id="photo-modal" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="photo-modal-caption">
+    <div class="modal-card modal-photo-card">
+      <button class="modal-close-btn" type="button" data-close-modal="photo-modal" aria-label="Close photo">✕</button>
+      <div id="photo-modal-frame" class="photo-modal-frame"></div>
+      <p id="photo-modal-caption" class="photo-modal-caption"></p>
+    </div>
+  </div>
+
+  <!-- MODAL: UNFOLDED WISH NOTE -->
+  <div id="wish-modal" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="wish-modal-author">
+    <div id="wish-modal-card" class="modal-card modal-wish-card">
+      <button class="modal-close-btn" type="button" data-close-modal="wish-modal" aria-label="Close wish note">✕</button>
+      <div id="wish-modal-doodle" class="wish-modal-doodle" aria-hidden="true"></div>
+      <blockquote id="wish-modal-text" class="wish-modal-text"></blockquote>
+      <div class="wish-modal-footer">
+        <p id="wish-modal-author" class="wish-modal-author"></p>
+        <p id="wish-modal-role" class="wish-modal-role"></p>
+      </div>
+    </div>
+  </div>
+
+  <script src="content.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
