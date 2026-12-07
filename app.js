@@ -622,40 +622,243 @@
   }
 
   // --------------------------------------------------------------------------
-  //  Music Controller (/music.mp3 optional, works cleanly without it)
+  //  Music & Web Audio SFX Controller (fade-in, ducking, mute-all)
   // --------------------------------------------------------------------------
+  const MUSIC_BASE_VOLUME = 0.22;
+  const MUSIC_DUCK_VOLUME = 0.06;
+
   let bgAudio = null;
+  let musicFadeRaf = null;
+  let duckTimeout = null;
+
+  let audioCtx = null;
+  let sfxMasterGain = null;
+  let noiseBuffer = null;
 
   function initAudio() {
-    if (!CONTENT.musicSrc) return;
-    bgAudio = new Audio(CONTENT.musicSrc);
-    bgAudio.loop = true;
-    bgAudio.preload = "metadata";
+    if (CONTENT.musicSrc) {
+      bgAudio = new Audio(CONTENT.musicSrc);
+      bgAudio.loop = true;
+      bgAudio.preload = "metadata";
+      bgAudio.volume = 0;
 
-    bgAudio.addEventListener("canplaythrough", () => {
-      state.hasMusic = true;
-    });
+      bgAudio.addEventListener("canplaythrough", () => {
+        state.hasMusic = true;
+      });
 
-    bgAudio.addEventListener("loadedmetadata", () => {
-      state.hasMusic = true;
-    });
+      bgAudio.addEventListener("loadedmetadata", () => {
+        state.hasMusic = true;
+      });
 
-    bgAudio.addEventListener("error", () => {
-      state.hasMusic = false;
-    });
+      bgAudio.addEventListener("error", () => {
+        state.hasMusic = false;
+      });
+    }
 
     updateMuteButton();
   }
 
-  function tryStartMusic() {
+  function ensureAudioContext() {
+    if (state.isMuted) return null;
+    if (!audioCtx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      audioCtx = new Ctx();
+      sfxMasterGain = audioCtx.createGain();
+      sfxMasterGain.gain.value = state.isMuted ? 0 : 1;
+      sfxMasterGain.connect(audioCtx.destination);
+    }
+    if (audioCtx.state === "suspended") {
+      audioCtx.resume().catch(() => {});
+    }
+    return audioCtx;
+  }
+
+  function getNoiseBuffer(ctx) {
+    if (noiseBuffer && noiseBuffer.sampleRate === ctx.sampleRate) {
+      return noiseBuffer;
+    }
+    const length = Math.floor(ctx.sampleRate * 0.35);
+    const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < length; i++) {
+      data[i] = Math.random() * 2 - 1;
+    }
+    noiseBuffer = buffer;
+    return buffer;
+  }
+
+  function animateMusicVolume(targetVolume, durationMs) {
+    if (!bgAudio) return;
+    if (musicFadeRaf) {
+      cancelAnimationFrame(musicFadeRaf);
+      musicFadeRaf = null;
+    }
+
+    const startVolume = bgAudio.volume;
+    const clampedTarget = Math.max(0, Math.min(1, targetVolume));
+    if (durationMs <= 0 || Math.abs(clampedTarget - startVolume) < 0.002) {
+      bgAudio.volume = clampedTarget;
+      return;
+    }
+
+    const startTime = performance.now();
+    const step = (now) => {
+      const elapsed = now - startTime;
+      const progress = Math.min(1, elapsed / durationMs);
+      // Smooth ease-out curve
+      const eased = 1 - Math.pow(1 - progress, 2);
+      bgAudio.volume = startVolume + (clampedTarget - startVolume) * eased;
+      if (progress < 1) {
+        musicFadeRaf = requestAnimationFrame(step);
+      } else {
+        bgAudio.volume = clampedTarget;
+        musicFadeRaf = null;
+      }
+    };
+    musicFadeRaf = requestAnimationFrame(step);
+  }
+
+  function startMusicWithFadeIn(durationMs = 1800) {
     if (!bgAudio || state.isMuted) return;
+    bgAudio.volume = 0;
     const playPromise = bgAudio.play();
-    if (playPromise && typeof playPromise.catch === "function") {
-      playPromise.catch(() => {
-        // Silently ignore missing music.mp3 or autoplay block
-      });
+    if (playPromise && typeof playPromise.then === "function") {
+      playPromise
+        .then(() => {
+          if (!state.isMuted) {
+            animateMusicVolume(MUSIC_BASE_VOLUME, durationMs);
+          }
+        })
+        .catch(() => {
+          // Silently ignore missing music.mp3 or autoplay block
+        });
+    } else {
+      animateMusicVolume(MUSIC_BASE_VOLUME, durationMs);
     }
   }
+
+  function duckMusic(durationMs = 340) {
+    if (!bgAudio || bgAudio.paused || state.isMuted || !state.partyOpened) return;
+    if (duckTimeout) {
+      clearTimeout(duckTimeout);
+      duckTimeout = null;
+    }
+
+    animateMusicVolume(MUSIC_DUCK_VOLUME, 100);
+    duckTimeout = setTimeout(() => {
+      duckTimeout = null;
+      if (!state.isMuted && state.partyOpened && bgAudio && !bgAudio.paused) {
+        animateMusicVolume(MUSIC_BASE_VOLUME, 420);
+      }
+    }, durationMs);
+  }
+
+  const sfx = {
+    pop() {
+      const ctx = ensureAudioContext();
+      if (!ctx || !sfxMasterGain || state.isMuted) return;
+      duckMusic(240);
+
+      const now = ctx.currentTime;
+      // Bubble pop pitch drop
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(420, now);
+      osc.frequency.exponentialRampToValueAtTime(95, now + 0.085);
+
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.24, now + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.095);
+
+      osc.connect(gain);
+      gain.connect(sfxMasterGain);
+      osc.start(now);
+      osc.stop(now + 0.1);
+    },
+
+    puff() {
+      const ctx = ensureAudioContext();
+      if (!ctx || !sfxMasterGain || state.isMuted) return;
+      duckMusic(340);
+
+      const now = ctx.currentTime;
+      const src = ctx.createBufferSource();
+      src.buffer = getNoiseBuffer(ctx);
+
+      const filter = ctx.createBiquadFilter();
+      filter.type = "bandpass";
+      filter.Q.value = 1.2;
+      filter.frequency.setValueAtTime(1050, now);
+      filter.frequency.exponentialRampToValueAtTime(240, now + 0.24);
+
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.22, now + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(sfxMasterGain);
+      src.start(now);
+      src.stop(now + 0.27);
+    },
+
+    chime() {
+      const ctx = ensureAudioContext();
+      if (!ctx || !sfxMasterGain || state.isMuted) return;
+      duckMusic(520);
+
+      const now = ctx.currentTime;
+      const notes = [1046.5, 1318.5, 1567.98, 1975.53]; // C6 E6 G6 B6 sparkle
+      notes.forEach((freq, i) => {
+        const start = now + i * 0.065;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, start);
+
+        gain.gain.setValueAtTime(0.001, start);
+        gain.gain.linearRampToValueAtTime(0.11, start + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.42);
+
+        osc.connect(gain);
+        gain.connect(sfxMasterGain);
+        osc.start(start);
+        osc.stop(start + 0.44);
+      });
+    },
+
+    meow() {
+      const ctx = ensureAudioContext();
+      if (!ctx || !sfxMasterGain || state.isMuted) return;
+      duckMusic(380);
+
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const filter = ctx.createBiquadFilter();
+      const gain = ctx.createGain();
+
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(540, now);
+      osc.frequency.linearRampToValueAtTime(820, now + 0.085);
+      osc.frequency.exponentialRampToValueAtTime(460, now + 0.28);
+
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(1650, now);
+
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.15, now + 0.04);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(sfxMasterGain);
+      osc.start(now);
+      osc.stop(now + 0.32);
+    }
+  };
 
   function updateMuteButton() {
     const btn = $("music-toggle");
@@ -665,11 +868,8 @@
 
     btn.setAttribute("aria-pressed", String(state.isMuted));
     btn.classList.toggle("is-muted", state.isMuted);
+    icon.textContent = state.isMuted ? "🔇" : "🔊";
     label.textContent = state.isMuted ? "Muted" : "Sound On";
-
-    icon.innerHTML = state.isMuted
-      ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>`
-      : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>`;
   }
 
   // --------------------------------------------------------------------------
@@ -691,7 +891,7 @@
         partyEl.classList.remove("is-hidden");
         partyEl.setAttribute("aria-hidden", "false");
 
-        tryStartMusic();
+        startMusicWithFadeIn(1800);
         burstFromElement(giftBtn, 90);
 
         setTimeout(() => {
@@ -761,6 +961,7 @@
       btn.addEventListener("click", () => {
         if (state.poppedBalloons.has(index)) return;
         state.poppedBalloons.add(index);
+        sfx.pop();
         burstFromElement(btn, 36);
 
         const card = document.createElement("div");
@@ -836,6 +1037,7 @@
       btn.addEventListener("click", () => {
         if (state.blownCandles.has(i)) return;
         state.blownCandles.add(i);
+        sfx.puff();
         btn.classList.add("is-out");
         btn.setAttribute("aria-label", `Candle ${i + 1} blown out`);
 
@@ -972,6 +1174,7 @@
 
       btn.addEventListener("click", () => {
         state.openedWishes.add(index);
+        sfx.chime();
         btn.classList.add("is-opened");
         const pill = btn.querySelector(".note-tap-pill");
         if (pill) pill.textContent = "Opened ✓";
@@ -1113,9 +1316,19 @@
     state.blownCandles.clear();
     state.openedWishes.clear();
 
+    if (duckTimeout) {
+      clearTimeout(duckTimeout);
+      duckTimeout = null;
+    }
+    if (musicFadeRaf) {
+      cancelAnimationFrame(musicFadeRaf);
+      musicFadeRaf = null;
+    }
+
     if (bgAudio) {
       bgAudio.pause();
       bgAudio.currentTime = 0;
+      bgAudio.volume = 0;
     }
 
     const giftBtn = $("gift-box-btn");
@@ -1206,6 +1419,26 @@
       .replace(/'/g, "&#39;");
   }
 
+  function bindCatMeows() {
+    const catTargets = document.querySelectorAll(".cat-frame, #trio-polaroid");
+    catTargets.forEach((el) => {
+      const triggerMeow = () => {
+        sfx.meow();
+        el.classList.remove("cat-meowed");
+        void el.offsetWidth;
+        el.classList.add("cat-meowed");
+      };
+
+      el.addEventListener("click", triggerMeow);
+      el.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          triggerMeow();
+        }
+      });
+    });
+  }
+
   // --------------------------------------------------------------------------
   //  Boot
   // --------------------------------------------------------------------------
@@ -1215,6 +1448,7 @@
     renderAllMascots();
     renderAnimatedMoments();
     initTapPaws();
+    bindCatMeows();
     renderIntro();
     renderBannerAndBalloons();
     renderCakeSection();
@@ -1227,11 +1461,29 @@
     $("music-toggle").addEventListener("click", () => {
       state.isMuted = !state.isMuted;
       updateMuteButton();
-      if (bgAudio) {
-        if (state.isMuted) {
+
+      if (state.isMuted) {
+        if (duckTimeout) {
+          clearTimeout(duckTimeout);
+          duckTimeout = null;
+        }
+        if (musicFadeRaf) {
+          cancelAnimationFrame(musicFadeRaf);
+          musicFadeRaf = null;
+        }
+        if (bgAudio) {
           bgAudio.pause();
-        } else if (state.partyOpened) {
-          tryStartMusic();
+          bgAudio.volume = 0;
+        }
+        if (sfxMasterGain && audioCtx) {
+          sfxMasterGain.gain.setValueAtTime(0, audioCtx.currentTime);
+        }
+      } else {
+        if (sfxMasterGain && audioCtx) {
+          sfxMasterGain.gain.setValueAtTime(1, audioCtx.currentTime);
+        }
+        if (bgAudio && state.partyOpened) {
+          startMusicWithFadeIn(900);
         }
       }
     });

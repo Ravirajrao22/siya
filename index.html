@@ -46,11 +46,11 @@
       id="music-toggle"
       class="music-btn"
       type="button"
-      aria-label="Toggle birthday music"
+      aria-label="Mute or unmute all sound"
       aria-pressed="false"
-      title="Mute or unmute music"
+      title="Mute or unmute all sound"
     >
-      <span id="music-icon" class="music-icon" aria-hidden="true"></span>
+      <span id="music-icon" class="music-icon" aria-hidden="true">🔊</span>
       <span id="music-label" class="music-label">Sound On</span>
     </button>
   </header>
@@ -124,7 +124,7 @@
           </div>
           <div class="headline-with-cat">
             <h2 id="bouncing-headline" class="bouncing-headline"></h2>
-            <div class="cat-frame cat-round-frame cat-tone-peach" data-cat="0" data-solo-cat="banner" aria-hidden="true"></div>
+            <div class="cat-frame cat-round-frame cat-tone-peach" data-cat="0" data-solo-cat="banner" role="button" tabindex="0" aria-label="Tap dancing kitten for a meow"></div>
           </div>
           <p id="banner-subtitle" class="section-subtitle"></p>
         </div>
@@ -157,7 +157,7 @@
 
         <div class="cake-arena">
           <div class="cake-cat-companion">
-            <div class="cat-frame cat-round-frame cat-tone-lavender" data-cat="1" data-solo-cat="cake" aria-hidden="true"></div>
+            <div class="cat-frame cat-round-frame cat-tone-lavender" data-cat="1" data-solo-cat="cake" role="button" tabindex="0" aria-label="Tap cake kitten for a meow"></div>
           </div>
           <!-- Candles row sits right on top of the cake -->
           <div id="candles-row" class="candles-row" role="group" aria-label="Birthday cake candles"></div>
@@ -241,7 +241,7 @@
                 <text x="90" y="66" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="11" font-weight="600" fill="#6E5568">WISHES</text>
               </svg>
             </div>
-            <div class="cat-frame cat-tone-mint" data-cat="2" data-gif="catWishes" aria-hidden="true"></div>
+            <div class="cat-frame cat-tone-mint" data-cat="2" data-gif="catWishes" role="button" tabindex="0" aria-label="Tap wish jar kitten for a meow"></div>
           </div>
 
           <div id="wish-notes-grid" class="wish-notes-grid"></div>
@@ -283,7 +283,7 @@
           <div class="finale-card-badges">
             <div class="clapping-star-slot" data-gif="clappingStar" aria-hidden="true"></div>
           </div>
-          <figure id="trio-polaroid" class="trio-polaroid">
+          <figure id="trio-polaroid" class="trio-polaroid" role="button" tabindex="0" aria-label="Tap dancing cat squad for a meow">
             <span class="washi-tape tone-mint" aria-hidden="true"></span>
             <div class="trio-polaroid-media" data-trio-cat="finale"></div>
             <figcaption id="trio-polaroid-caption" class="trio-polaroid-caption"></figcaption>
